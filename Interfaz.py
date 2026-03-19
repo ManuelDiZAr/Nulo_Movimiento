@@ -4,7 +4,7 @@ import sys
 import os
 import ctypes
 
-from Funciones3 import proceso
+from Funciones import proceso
 
 ruta_nulo=""
 ruta_ventas=""
@@ -72,7 +72,7 @@ def click_generar():
     ruta_destino = filedialog.asksaveasfilename(
         defaultextension=".csv",
         filetypes=[("Archivo CSV", "*.csv")],
-        initialfile="Top3_Resultados_NuloMovimiento.csv",
+        initialfile="Top5_Resultados_NuloMovimiento.csv",
         title="¿Dónde quieres guardar el reporte final?"
     )
 
