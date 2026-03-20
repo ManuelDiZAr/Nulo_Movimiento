@@ -2,11 +2,31 @@ import pandas as pd
 from tkinter import messagebox
 import sys
 
+def formato(ruta_archivo):
+    if ".csv" in ruta_archivo.lower():
+        df_crudo=pd.read_csv(ruta_archivo,encoding='utf-8')
+        df_crudo.columns = df_crudo.columns.str.strip()
+        print("Es un CSV")
+    elif ".xlsx" in ruta_archivo.lower():
+        df_crudo=pd.read_excel(ruta_archivo,engine="openpyxl", dtype=str)
+        df_crudo.columns = df_crudo.columns.str.strip()
+        print("Es un Excel xlsx")
+    elif ".xls" in ruta_archivo.lower():
+        df_crudo=pd.read_excel(ruta_archivo,engine="xlrd", dtype=str)
+        df_crudo.columns = df_crudo.columns.str.strip()
+        print("Es un Excel xls")
+    else: 
+        messagebox.showerror("Error de Formato","Alguno de tus archivos no están en CSV o EXCEL")
+        sys.exit() #Si se cumple la condición, el programa se cierra.
+    return df_crudo
+
+
 def limpieza_archivo(ruta_archivo): #Esta funcion limpia los CSV del usuario.
     # print("Nuevo intento-----------")
     
-    df_crudo=pd.read_csv(ruta_archivo)
-    #print(df_crudo.head(20))
+    df_crudo=formato(ruta_archivo)
+    
+    
     fila_inicio=None
 
     #Buscamos la fila donde comienze por 'Tienda y SKU'
@@ -21,6 +41,7 @@ def limpieza_archivo(ruta_archivo): #Esta funcion limpia los CSV del usuario.
         fila_inicio=0
     print(f"La tabla comienza en: {fila_inicio}")
 
+    
     df_archivo=pd.read_csv(ruta_archivo, skiprows=fila_inicio) #Volvemos a generar el DF
     print(df_archivo.columns.tolist())
     print(df_archivo)
