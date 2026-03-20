@@ -2,17 +2,18 @@ import pandas as pd
 from tkinter import messagebox
 import sys
 
-def formato(ruta_archivo):
+def formato(ruta_archivo,salto):
+    print("-------NUEVO INTENTO-----------")
     if ".csv" in ruta_archivo.lower():
-        df_crudo=pd.read_csv(ruta_archivo,encoding='utf-8')
+        df_crudo=pd.read_csv(ruta_archivo,skiprows=salto,encoding='utf-8',)
         df_crudo.columns = df_crudo.columns.str.strip()
         print("Es un CSV")
     elif ".xlsx" in ruta_archivo.lower():
-        df_crudo=pd.read_excel(ruta_archivo,engine="openpyxl", dtype=str)
+        df_crudo=pd.read_excel(ruta_archivo,skiprows=salto,engine="openpyxl", dtype=str)
         df_crudo.columns = df_crudo.columns.str.strip()
         print("Es un Excel xlsx")
     elif ".xls" in ruta_archivo.lower():
-        df_crudo=pd.read_excel(ruta_archivo,engine="xlrd", dtype=str)
+        df_crudo=pd.read_excel(ruta_archivo,skiprows=salto,engine="xlrd", dtype=str)
         df_crudo.columns = df_crudo.columns.str.strip()
         print("Es un Excel xls")
     else: 
@@ -24,7 +25,7 @@ def formato(ruta_archivo):
 def limpieza_archivo(ruta_archivo): #Esta funcion limpia los CSV del usuario.
     # print("Nuevo intento-----------")
     
-    df_crudo=formato(ruta_archivo)
+    df_crudo=formato(ruta_archivo,0)
     
     
     fila_inicio=None
@@ -40,9 +41,10 @@ def limpieza_archivo(ruta_archivo): #Esta funcion limpia los CSV del usuario.
     if fila_inicio==0: #Si la tabla no tiene encabezados basura, asignamos la fila de inicio en 0
         fila_inicio=0
     print(f"La tabla comienza en: {fila_inicio}")
-
     
-    df_archivo=pd.read_csv(ruta_archivo, skiprows=fila_inicio) #Volvemos a generar el DF
+    #Volvemos a generar el DF
+    df_archivo=formato(ruta_archivo,fila_inicio)
+    #df_archivo=pd.read_csv(ruta_archivo, skiprows=fila_inicio) 
     print(df_archivo.columns.tolist())
     print(df_archivo)
 
