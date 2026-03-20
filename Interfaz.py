@@ -10,7 +10,7 @@ ruta_nulo=""
 ruta_ventas=""
 ruta_destino=""
 
-def mostrar_disclaimer():
+def mostrar_disclaimer(): #Esta funcion genera la ventana que salta al abrir el programa
     # Crear la ventana emergente
     ventana_aviso = ctk.CTkToplevel(app)
     ventana_aviso.title("Aviso Importante")
@@ -45,26 +45,26 @@ app = ctk.CTk()
 app.title("Nulo Movimiento")
 app.geometry("300x250")
 
-def recurso_path(relativa):
-    # PyInstaller crea una carpeta temporal y guarda la ruta en _MEIPASS
+def recurso_path(relativa): # PyInstaller crea una carpeta temporal y guarda la ruta en _MEIPASS
+    
     base_path = getattr(sys, '_MEIPASS', os.path.abspath("."))
     return os.path.join(base_path, relativa)
 
-def click_nulo():
+def click_nulo(): #Esta funcion guarda la ruta del archivo de nulo movimiento
     global ruta_nulo
     ruta_nulo=ctk.filedialog.askopenfilename()
     revisar_activacion()
     return ruta_nulo
     
 
-def click_ventas():
+def click_ventas(): #Esta funcion guarda la ruta del archivo de Ventas
     global ruta_ventas
     ruta_ventas=ctk.filedialog.askopenfilename()
     revisar_activacion()
     return ruta_ventas
     
 
-def click_generar():
+def click_generar(): #Esta funcion guarda la ruta de exportación y llama a proceso()
     # Abrimos la ventana de "Guardar como"
     global ruta_nulo
     global ruta_ventas
@@ -83,13 +83,15 @@ def click_generar():
     ruta_ventas=""
     revisar_activacion()
 
-def revisar_activacion():
+def revisar_activacion(): #Esta funcion checa el status de ambas rutas, para activar o desactivar el botón de Generar Reporte
     # Si ambas variables tienen algo (no están vacías)
     if ruta_nulo and ruta_ventas:
         btn_generar.configure(state="normal", fg_color="#da0581")
     else:
         btn_generar.configure(state="disabled", fg_color="gray")
 
+
+#Se implementa el logo de liverpool en la app
 try:
     ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("identificador_unico")
 except:
@@ -103,18 +105,20 @@ try:
     app.iconbitmap(recurso_path("logo_app.ico"))
 except:
     pass
-btn_archivo=ctk.CTkButton(app, text="Cargar archivo de Nulo Movimiento",
+
+
+btn_nulo=ctk.CTkButton(app, text="Cargar archivo de Nulo Movimiento", #Se implementa el boton de cargar nulo movimiento
                           command=click_nulo, 
                           fg_color="#da0581", 
                           hover_color="#da0581")
-btn_archivo.pack(pady=10)
+btn_nulo.pack(pady=10) #Se genera el boton en la ventana
 
-btn_mostrar=ctk.CTkButton(app, text="Cargar archivo de ventas",command=click_ventas, 
+btn_ventas=ctk.CTkButton(app, text="Cargar archivo de ventas",command=click_ventas, #Se implementa el boton de cargar ventas
                           fg_color="#da0581", 
                           hover_color="#da0581")
-btn_mostrar.pack(pady=10)
+btn_ventas.pack(pady=10) #Se genera el boton en la ventana
 
-btn_generar = ctk.CTkButton(
+btn_generar = ctk.CTkButton( #Se implementa el boton de generar reporte
     app, 
     text="Generar Reporte",
     command=click_generar, 
@@ -122,13 +126,13 @@ btn_generar = ctk.CTkButton(
     state="disabled",     # Desactivado por defecto
     hover_color="#da0581"
 ) 
-btn_generar.pack(pady=10)
+btn_generar.pack(pady=10) #Se genera el boton en la ventana
 
-disclaimer_text = (
+disclaimer_text = ( #Se define el mensaje de disclaimer
     "Este reporte identifica y sugiere un Top 5 de tiendas para la rotación de "
     "inventario con nulo movimiento. Este software es una herramienta de consulta y "
     "no ejecuta ni gestiona movimientos físicos o lógicos en el sistema."
 )
 
-mostrar_disclaimer()
-app.mainloop()
+mostrar_disclaimer() #Se muestra el mensaje como primera acción
+app.mainloop() #Se llama al loop de la app

@@ -2,7 +2,7 @@ import pandas as pd
 from tkinter import messagebox
 import sys
 
-def limpieza_archivo(ruta_archivo):
+def limpieza_archivo(ruta_archivo): #Esta funcion limpia los CSV del usuario.
     # print("Nuevo intento-----------")
     
     df_crudo=pd.read_csv(ruta_archivo)
@@ -31,60 +31,51 @@ def limpieza_archivo(ruta_archivo):
     #df_archivo=df_archivo.fillna(0) 
     print("TERMINE DE LIMPIAR EL DF_Archivo")
     
-    return df_archivo
+    return df_archivo #Regresamos el DF al resultado de la función
 
-def proceso(ruta_nulo,ruta_ventas, ruta_destino):
+def proceso(ruta_nulo,ruta_ventas, ruta_destino): #Esta funcion hace el merge de 2 DataFrames y exporta el DF final.
     
-    df_nulo=limpieza_archivo(ruta_nulo)
-    df_ventas=limpieza_archivo(ruta_ventas)
+    df_nulo=limpieza_archivo(ruta_nulo) #Creamos el DF de nulo movimiento
+    df_ventas=limpieza_archivo(ruta_ventas) #Creamos el DF de ventas
 
     print(f"SKUs en Nulo: {df_nulo['SKU'].nunique()}")
     print(f"SKUs en Ventas: {df_ventas['SKU'].nunique()}")
 
-    #Convierto a String el contenido de ambas columnas SKU, para no tener problemas de coincidencias. 
+    #Convierto a String el contenido de ambas columnas SKU, para no tener problemas de coincidencias entre numeros y cadenas. 
     df_nulo['SKU'] = df_nulo['SKU'].astype(str).str.strip()
     df_ventas['SKU'] = df_ventas['SKU'].astype(str).str.strip()
-    coincidencias = df_nulo['SKU'].isin(df_ventas['SKU']).sum()
-    if coincidencias == 0:
+    coincidencias = df_nulo['SKU'].isin(df_ventas['SKU']).sum() #Verificamos si hay almenos un SKU de Nulo en Ventas, antes de procesar nada. 
+    if coincidencias == 0: #Si no hay almenos un SKU, se lanza este error al usuario
          print("No se encontraron coincidenciasde SKUs")
          messagebox.showerror("Error de Datos",
          "Ninguno de los SKUs del archivo de Nulo Movimiento aparece en el archivo de Ventas.\n"
          "¿Seguro que descargaste el reporte correcto?")
         
-         sys.exit()
+         sys.exit() #Si se cumple la condición, el programa se cierra.
         
 
-    
-    df_cruce=pd.merge(df_nulo,df_ventas, on='SKU', how='left') #Uno ambas tablas con un leftJOIN. Esto para conseguir una sola tablam en funcion
+    df_cruce=pd.merge(df_nulo,df_ventas, on='SKU', how='left') #Uno ambas tablas con un leftJOIN. Esto para conseguir una sola tabla en funcion
     #De los SKUS que no vendo
    
-    #df_cruce.to_csv("Tabla Cruce.csv", index=False, encoding='utf-8-sig') #Exporto la tabla union para validar el flujo
-    #df_cruce['Ventas'] = df_cruce['Ventas'].fillna(0) #Lleno con ceros los espacios en blanco que se hayan generado durante la union
-    print("CSV Cruce generado")
-
-
     df_ordenado=df_cruce.sort_values( #Ordeno por SKU ascendente, luego por OH ascendente y por ventas descendente.
     by=['SKU','OH_y','Ventas'],
     ascending=[True,True,False]
     )
 
-    #df_ordenado.to_csv("Tabla Ordenado.csv", index=False, encoding='utf-8-sig')#Genero CSV para validar el flujo
-    print("CSV Ordenado generado")
-
     df_resultado=df_ordenado.groupby('SKU').head(5) #Extraigo solo las 3 primeras tiendas de cada SKU
-    #Redifino los nuevos nombres
+    #Redifino los nuevos nombres de la tabla final
     nuevos_Nombres={
          'Descripcion_x': 'Descripcion Articulo',
          'OH_x':'Mi OH',
          'Tienda_y':'Tienda Candidato',
          'OH_y':'OH de Tienda Candidato',
      }
-    
+    #Creo una lista para utilizar como filtro en la tabla final
     columas_utiles=['SKU','Descripcion Articulo', '# Tienda', 'Tienda Candidato','Ventas',
                     'OH de Tienda Candidato','Mi OH'] 
 
-    df_resultado=df_resultado.rename(columns=nuevos_Nombres)
-    df_resultado=df_resultado[columas_utiles]
-    df_resultado=df_resultado.dropna(axis=1, how='all')
-    df_resultado.to_csv(ruta_destino, index=False, encoding='utf-8-sig')
+    df_resultado=df_resultado.rename(columns=nuevos_Nombres) #Asigno los nuevos nombres al DF Final
+    df_resultado=df_resultado[columas_utiles] #Filtro las columnas importantes
+    df_resultado=df_resultado.dropna(axis=1, how='all') #Elimino las columnas vacias
+    df_resultado.to_csv(ruta_destino, index=False, encoding='utf-8-sig') #Exporto al data frame final a CSV
     print("Reporte Final Generado Con Éxito")
