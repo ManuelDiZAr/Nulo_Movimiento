@@ -3,7 +3,6 @@ from tkinter import messagebox
 import sys
 
 def formato(ruta_archivo,salto):
-    print("-------NUEVO INTENTO-----------")
     if ".csv" in ruta_archivo.lower():
         df_crudo=pd.read_csv(ruta_archivo,skiprows=salto,encoding='utf-8',)
         df_crudo.columns = df_crudo.columns.str.strip()
@@ -23,28 +22,22 @@ def formato(ruta_archivo,salto):
 
 
 def limpieza_archivo(ruta_archivo): #Esta funcion limpia los CSV del usuario.
-    # print("Nuevo intento-----------")
-    
     df_crudo=formato(ruta_archivo,0)
-    
-    
     fila_inicio=None
 
     #Buscamos la fila donde comienze por 'Tienda y SKU'
-
     for i in range(len(df_crudo)): #Recorremos todas las filas del archivo, para buscar TIENDA Y SKU
         fila_texto=[str(s).upper()for s in df_crudo.iloc[i]] #Pasamos a mayusculas cada linea, para evitar errores.
         #Solo si encuentra ambas palabras en la misma fila
-        if any("TIENDA" in s for s in fila_texto) and any("SKU" in s for s in fila_texto):
-            fila_inicio=i+1 #Recorremos toda la tabla para encontrar la fila donde se encuentran los encabezados, y asignamos la fila inicio
+        if any("TIENDA" in s for s in fila_texto) and any("SKU" in s for s in fila_texto): #Recorremos toda la tabla para encontrar la fila donde se encuentran los encabezados, y asignamos la fila inicio
+            fila_inicio=i+1 
             break
     if fila_inicio==0: #Si la tabla no tiene encabezados basura, asignamos la fila de inicio en 0
         fila_inicio=0
     print(f"La tabla comienza en: {fila_inicio}")
     
-    #Volvemos a generar el DF
+    #Volvemos a generar el DF, pero ahora definiendo la fila de inicio
     df_archivo=formato(ruta_archivo,fila_inicio)
-    #df_archivo=pd.read_csv(ruta_archivo, skiprows=fila_inicio) 
     print(df_archivo.columns.tolist())
     print(df_archivo)
 
