@@ -3,6 +3,16 @@ from tkinter import messagebox
 import sys
 
 def formato(ruta_archivo,salto):
+    """
+    Detecta el formato del archivo que el usuario seleccione, y asigna el motor correspondiente para poder 
+    leerlo
+
+    Args: 
+        ruta_archivo (String): Ruta del archivo que selecciona el usuario
+        salto (int): numero de fila en la que debe de empezar el DataFrame
+    Returns: 
+        df_crudo (DataFrame): DataFrame generado mediante el motor correcto
+    """
     if ".csv" in ruta_archivo.lower():
         df_crudo=pd.read_csv(ruta_archivo,skiprows=salto,encoding='utf-8',)
         df_crudo.columns = df_crudo.columns.str.strip()
@@ -21,7 +31,16 @@ def formato(ruta_archivo,salto):
     return df_crudo
 
 
-def limpieza_archivo(ruta_archivo): #Esta funcion limpia los CSV del usuario.
+def limpieza_archivo(ruta_archivo):
+    """
+    Esta funcion limpia las tablas resumen que BW genera encima de la tabla de datos. Tambien elimina
+    las filas "Resultado"
+
+    Args:
+        ruta_archivo(string): Ruta del archivo que el usuario seleccione desde la interfaz
+    Returns:
+        df_archivo (DataFrame): DataFrame sin encabezados ni filas "resultado'
+    """
     df_crudo=formato(ruta_archivo,0)
     fila_inicio=None
 
@@ -50,6 +69,14 @@ def limpieza_archivo(ruta_archivo): #Esta funcion limpia los CSV del usuario.
     return df_archivo #Regresamos el DF al resultado de la función
 
 def proceso(ruta_nulo,ruta_ventas, ruta_destino): #Esta funcion hace el merge de 2 DataFrames y exporta el DF final.
+    """
+    Hace el leftjoin de los data frame Nulo Movimiento y de ventas, ordena y exporta el top 5 de las tiendas candidatas
+
+    Args: 
+        ruta_nulo (string): ruta del archivo de nulo movimiento que el usuario elija desde la interfaz.
+        ruta_ventas (string): ruta del archivo de ventas que el usuario elija desde la interfaz.
+        ruta_destino (string): ruta del reporte a generar que el usuario elija desde la interfaz.        
+    """
     
     df_nulo=limpieza_archivo(ruta_nulo) #Creamos el DF de nulo movimiento
     df_ventas=limpieza_archivo(ruta_ventas) #Creamos el DF de ventas
