@@ -2,6 +2,18 @@ import pandas as pd
 from tkinter import messagebox
 import sys
 
+def cerrar_app_nulo():
+    messagebox.showerror("Error en Columnas",
+        "Recuerda que las columnas obligatorias en el archivo de nulo movimiento son:\n" \
+        "SKU | TIENDA | OH")
+    sys.exit() #Si se cumple la condición, el programa se cierra.
+
+def cerrar_app_ventas():
+    messagebox.showerror("Error en Columnas",
+        "Recuerda que las columnas obligatorias en el archivo de ventas son:\n" \
+        "# TIENDA | TIENDA | SKU | VENTAS | OH") # DE TIENDA | TIENDA | SKU | VENTAS | OH
+    sys.exit() #Si se cumple la condición, el programa se cierra.
+
 def formato(ruta_archivo,salto):
     """
     Detecta el formato del archivo que el usuario seleccione, y asigna el motor correspondiente para poder 
@@ -78,9 +90,28 @@ def proceso(ruta_nulo,ruta_ventas, ruta_destino): #Esta funcion hace el merge de
         ruta_destino (string): ruta del reporte a generar que el usuario elija desde la interfaz.        
     """
     
-    df_nulo=limpieza_archivo(ruta_nulo) #Creamos el DF de nulo movimiento
-    df_ventas=limpieza_archivo(ruta_ventas) #Creamos el DF de ventas
+    df_nulo=limpieza_archivo(ruta_nulo) #Creamos el DF de nulo movimiento 
+    columnas_nulo_mayus = [col.upper() for col in df_nulo.columns]
 
+    # Verificamos si existen las columnas necesarias del archivo NULO
+    if "SKU" in columnas_nulo_mayus and "TIENDA" in columnas_nulo_mayus and "OH" in columnas_nulo_mayus:
+            print("Columnas de Nulo Encontradas")
+    else:
+        cerrar_app_nulo()
+
+    #Hacemos lo mismo con el DF de ventas
+    df_ventas=limpieza_archivo(ruta_ventas) #Creamos el DF de ventas
+    columnas_ventas_mayus=[col.upper() for col in df_ventas.columns]
+
+
+    # Verificamos si existen las columnas necesarias del archivo VENTAS
+    if "# TIENDA" in columnas_ventas_mayus and "TIENDA" in columnas_ventas_mayus and "SKU" in columnas_ventas_mayus and "VENTAS" in columnas_ventas_mayus and "OH" in columnas_ventas_mayus:
+            print("Columnas de Ventas Encontradas")
+    else:
+        cerrar_app_ventas()
+
+
+    #Si ambos archivos contienen las columnas necesarias, seguimos con el proceso.
     print(f"SKUs en Nulo: {df_nulo['SKU'].nunique()}")
     print(f"SKUs en Ventas: {df_ventas['SKU'].nunique()}")
 
